@@ -22,6 +22,12 @@
 #include "stm32h7xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
+#include "usart.h"
+#include "adc.h"
+#include "fdcan.h"
+#include "tim.h"
+#include "esp_comm.h"   /* 추가 */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -61,7 +67,27 @@ extern TIM_HandleTypeDef htim8;
 extern DMA_HandleTypeDef hdma_usart3_tx;
 extern UART_HandleTypeDef huart3;
 /* USER CODE BEGIN EV */
-
+/**
+  * @brief This function handles Hard fault interrupt.
+  */
+/* HAL 없이 USART3 직접 폴링 — HardFault context에서 SysTick 불가능 */
+static void hf_putchar(char c)
+{
+    while (!(USART3->ISR & USART_ISR_TXE_TXFNF)) {}
+    USART3->TDR = (uint32_t)(uint8_t)c;
+}
+static void hf_puthex(uint32_t v)
+{
+    for (int8_t i = 28; i >= 0; i -= 4) {
+        uint8_t n = (uint8_t)((v >> i) & 0xFU);
+        hf_putchar((char)(n < 10U ? ('0' + n) : ('A' + n - 10U)));
+    }
+}
+static void hf_puts(const char *s)
+{
+    while (*s) { hf_putchar(*s++); }
+    while (!(USART3->ISR & USART_ISR_TC)) {}
+}
 /* USER CODE END EV */
 
 /******************************************************************************/
@@ -88,7 +114,16 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
-
+  LED2_ON;
+  volatile uint32_t hfsr = SCB->HFSR;
+  volatile uint32_t cfsr = SCB->CFSR;
+  volatile uint32_t mmfar = SCB->MMFAR;
+  volatile uint32_t bfar  = SCB->BFAR;
+  hf_puts("** HARDFAULT **\r\n");
+  hf_puts("HFSR ="); hf_puthex(hfsr);  hf_puts("\r\n");
+  hf_puts("CFSR ="); hf_puthex(cfsr);  hf_puts("\r\n");
+  hf_puts("MMFAR="); hf_puthex(mmfar); hf_puts("\r\n");
+  hf_puts("BFAR ="); hf_puthex(bfar);  hf_puts("\r\n");
   /* USER CODE END HardFault_IRQn 0 */
   while (1)
   {
@@ -231,6 +266,30 @@ void DMA1_Stream3_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles EXTI line 2 interrupt (ESP_GPIO0 = PB2 = spi_rx_ready).
+  */
+void EXTI2_IRQHandler(void)
+{
+  /* USER CODE BEGIN EXTI2_IRQn 0 */
+  /* USER CODE END EXTI2_IRQn 0 */
+  HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_2);
+  /* USER CODE BEGIN EXTI2_IRQn 1 */
+  /* USER CODE END EXTI2_IRQn 1 */
+}
+
+/**
+  * @brief This function handles EXTI line[15:10] interrupts (ESP_GPIO1 = PB10 = wifi_conn).
+  */
+void EXTI15_10_IRQHandler(void)
+{
+  /* USER CODE BEGIN EXTI15_10_IRQn 0 */
+  /* USER CODE END EXTI15_10_IRQn 0 */
+  HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_10);
+  /* USER CODE BEGIN EXTI15_10_IRQn 1 */
+  /* USER CODE END EXTI15_10_IRQn 1 */
+}
+
+/**
   * @brief This function handles FDCAN2 interrupt 0.
   */
 void FDCAN2_IT0_IRQHandler(void)
@@ -273,5 +332,42 @@ void TIM8_UP_TIM13_IRQHandler(void)
 }
 
 /* USER CODE BEGIN 1 */
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == USART3) {
+        BSP_UART3_RxCpltCallback();
+    }
+}
 
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
+{
+    if (hadc->Instance == ADC1) {
+        BSP_ADC_ConvCpltCallback();
+    }
+}
+
+void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
+{
+    if (RxFifo0ITs & FDCAN_IT_RX_FIFO0_NEW_MESSAGE) {
+        BSP_CAN_RxFifo0Callback(hfdcan);
+    }
+}
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim->Instance == TIM8) {
+        BSP_TIM_ControlLoop_ISR();
+    }
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+    if (GPIO_Pin == ESP_GPIO0_Pin) {
+        ESP_Comm_GPIO0_Callback(
+            (uint8_t)HAL_GPIO_ReadPin(ESP_GPIO0_GPIO_Port, ESP_GPIO0_Pin));
+    } else if (GPIO_Pin == ESP_GPIO1_Pin) {
+        ESP_Comm_GPIO1_Callback(
+            (uint8_t)HAL_GPIO_ReadPin(ESP_GPIO1_GPIO_Port, ESP_GPIO1_Pin));
+    }
+}
 /* USER CODE END 1 */

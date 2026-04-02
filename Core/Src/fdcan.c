@@ -1,211 +1,325 @@
-﻿#include <stdio.h>
-#include <string.h>
-
-//#include "main.h"
-#include "can_fifo.h"
+/* USER CODE BEGIN Header */
+/**
+  ******************************************************************************
+  * @file    fdcan.c
+  * @brief   This file provides code for the configuration
+  *          of the FDCAN instances.
+  ******************************************************************************
+  * @attention
+  *
+  * Copyright (c) 2026 STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+  */
+/* USER CODE END Header */
+/* Includes ------------------------------------------------------------------*/
 #include "fdcan.h"
 
-//FDCAN_TxHeaderTypeDef can1_tx_header;
-extern FDCAN_HandleTypeDef hfdcan1;
-extern FDCAN_HandleTypeDef hfdcan2;
+/* USER CODE BEGIN 0 */
 
-static void FDCAN_Config_RX(FDCAN_HandleTypeDef* hfdcan, uint32_t *add_list, uint16_t add_list_size);
-static void FDCAN_Config_RX_range(FDCAN_HandleTypeDef* hfdcan, uint32_t add_range1, uint32_t add_range2);
-static void FDCAN_Config_TX_TDC(FDCAN_HandleTypeDef *hfdcan);
+/* USER CODE END 0 */
 
-//---------------------------------------------------------------------------------------------------------------------------------------------
-//seungchan.2025.07.03 :  Tx 예제
-//FDCAN_TxHeaderTypeDef tx_header;
-//FDCAN_Config_TX(&tx_header, 0x400, FDCAN_DLC_BYTES_64);
-//if (HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &tx_header, buf_can1_pid.u8) != HAL_OK)
-//{
-//	Error_Handler();
-//}
+FDCAN_HandleTypeDef hfdcan1;
+FDCAN_HandleTypeDef hfdcan2;
 
-void FDCAN_Init(void)
+/* FDCAN1 init function */
+void MX_FDCAN1_Init(void)
 {
-//    uint32_t rx_id_can1[] = {CAN_RXID_ADC, CAN_RXID_CTRL};
-//	FDCAN_Config_RX(&hfdcan1, rx_id_can1, CAN1_RXADD_N);
 
-//	uint32_t rx_id_can1[] = {CAN_RXID_ADC};
-//	FDCAN_Config_RX(&hfdcan1, rx_id_can1, 1);
+  /* USER CODE BEGIN FDCAN1_Init 0 */
 
-	FDCAN_Config_RX_range(&hfdcan1, CAN1_RXID_SKKU_START, CAN1_RXID_SKKU_START+4);
-	
-//    FDCAN_Config_TX(&can1_tx_header, 0x100, FDCAN_DLC_BYTES_64);
+  /* USER CODE END FDCAN1_Init 0 */
 
-//	FDCAN_Config_TX_TDC(&hfdcan1);
-    if (HAL_FDCAN_Start(&hfdcan1) != HAL_OK)
-    {
-        Error_Handler();
-    }
+  /* USER CODE BEGIN FDCAN1_Init 1 */
 
-//	uint32_t rx_id_can2[] = {CAN_RXID_ADC};
-//    FDCAN_Config_RX(&hfdcan2, rx_id_can2, 1);
+  /* USER CODE END FDCAN1_Init 1 */
+  hfdcan1.Instance = FDCAN1;
+  hfdcan1.Init.FrameFormat = FDCAN_FRAME_FD_NO_BRS;
+  hfdcan1.Init.Mode = FDCAN_MODE_NORMAL;
+  hfdcan1.Init.AutoRetransmission = DISABLE;
+  hfdcan1.Init.TransmitPause = DISABLE;
+  hfdcan1.Init.ProtocolException = DISABLE;
+  hfdcan1.Init.NominalPrescaler = 4;
+  hfdcan1.Init.NominalSyncJumpWidth = 3;
+  hfdcan1.Init.NominalTimeSeg1 = 20;
+  hfdcan1.Init.NominalTimeSeg2 = 3;
+  hfdcan1.Init.DataPrescaler = 5;
+  hfdcan1.Init.DataSyncJumpWidth = 3;
+  hfdcan1.Init.DataTimeSeg1 = 21;
+  hfdcan1.Init.DataTimeSeg2 = 3;
+  hfdcan1.Init.MessageRAMOffset = 0;
+  hfdcan1.Init.StdFiltersNbr = 1;
+  hfdcan1.Init.ExtFiltersNbr = 0;
+  hfdcan1.Init.RxFifo0ElmtsNbr = 16;
+  hfdcan1.Init.RxFifo0ElmtSize = FDCAN_DATA_BYTES_64;
+  hfdcan1.Init.RxFifo1ElmtsNbr = 0;
+  hfdcan1.Init.RxFifo1ElmtSize = FDCAN_DATA_BYTES_8;
+  hfdcan1.Init.RxBuffersNbr = 0;
+  hfdcan1.Init.RxBufferSize = FDCAN_DATA_BYTES_8;
+  hfdcan1.Init.TxEventsNbr = 0;
+  hfdcan1.Init.TxBuffersNbr = 0;
+  hfdcan1.Init.TxFifoQueueElmtsNbr = 32;
+  hfdcan1.Init.TxFifoQueueMode = FDCAN_TX_FIFO_OPERATION;
+  hfdcan1.Init.TxElmtSize = FDCAN_DATA_BYTES_8;
+  if (HAL_FDCAN_Init(&hfdcan1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN FDCAN1_Init 2 */
 
-//	FDCAN_Config_RX_range(&hfdcan2, CAN2_RXID_AJOU_FLEX_START, CAN2_RXID_AJOU_FLEX_START+2);
-	FDCAN_Config_RX_range(&hfdcan2, CAN2_RXID_IMU_START, CAN2_RXID_IMU_START+N_CAN_IMU-1);
+  /* USER CODE END FDCAN1_Init 2 */
 
-//    FDCAN_Config_TX(&tx_header, 0x400, FDCAN_DLC_BYTES_8);
+}
+/* FDCAN2 init function */
+void MX_FDCAN2_Init(void)
+{
 
-//	FDCAN_Config_TX_TDC(&hfdcan2);
-    if (HAL_FDCAN_Start(&hfdcan2) != HAL_OK)
-    {
-        Error_Handler();
-    }
+  /* USER CODE BEGIN FDCAN2_Init 0 */
 
-// ★ 인터럽트 라인 매핑 + 알림 활성화
-//	HAL_FDCAN_ConfigInterruptLines(&hfdcan2, FDCAN_IT_GROUP_RX_FIFO0, FDCAN_INTERRUPT_LINE_0);
-//	HAL_FDCAN_ActivateNotification(&hfdcan2, FDCAN_IT_RX_FIFO0_NEW_MESSAGE | FDCAN_IT_RX_FIFO0_FULL | FDCAN_IT_RX_FIFO0_OVERFLOW, 0);
+  /* USER CODE END FDCAN2_Init 0 */
+
+  /* USER CODE BEGIN FDCAN2_Init 1 */
+
+  /* USER CODE END FDCAN2_Init 1 */
+  hfdcan2.Instance = FDCAN2;
+  hfdcan2.Init.FrameFormat = FDCAN_FRAME_FD_NO_BRS;
+  hfdcan2.Init.Mode = FDCAN_MODE_NORMAL;
+  hfdcan2.Init.AutoRetransmission = DISABLE;
+  hfdcan2.Init.TransmitPause = DISABLE;
+  hfdcan2.Init.ProtocolException = DISABLE;
+  hfdcan2.Init.NominalPrescaler = 4;
+  hfdcan2.Init.NominalSyncJumpWidth = 3;
+  hfdcan2.Init.NominalTimeSeg1 = 20;
+  hfdcan2.Init.NominalTimeSeg2 = 3;
+  hfdcan2.Init.DataPrescaler = 5;
+  hfdcan2.Init.DataSyncJumpWidth = 3;
+  hfdcan2.Init.DataTimeSeg1 = 21;
+  hfdcan2.Init.DataTimeSeg2 = 3;
+  hfdcan2.Init.MessageRAMOffset = 512;
+  hfdcan2.Init.StdFiltersNbr = 2;
+  hfdcan2.Init.ExtFiltersNbr = 0;
+  hfdcan2.Init.RxFifo0ElmtsNbr = 32;
+  hfdcan2.Init.RxFifo0ElmtSize = FDCAN_DATA_BYTES_24;
+  hfdcan2.Init.RxFifo1ElmtsNbr = 0;
+  hfdcan2.Init.RxFifo1ElmtSize = FDCAN_DATA_BYTES_8;
+  hfdcan2.Init.RxBuffersNbr = 0;
+  hfdcan2.Init.RxBufferSize = FDCAN_DATA_BYTES_8;
+  hfdcan2.Init.TxEventsNbr = 0;
+  hfdcan2.Init.TxBuffersNbr = 0;
+  hfdcan2.Init.TxFifoQueueElmtsNbr = 32;
+  hfdcan2.Init.TxFifoQueueMode = FDCAN_TX_FIFO_OPERATION;
+  hfdcan2.Init.TxElmtSize = FDCAN_DATA_BYTES_8;
+  if (HAL_FDCAN_Init(&hfdcan2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN FDCAN2_Init 2 */
+
+  /* USER CODE END FDCAN2_Init 2 */
+
 }
 
-void FDCAN_Config_TX(FDCAN_TxHeaderTypeDef *fdcan_tx_header, uint32_t tx_add, uint32_t tx_byte)
+static uint32_t HAL_RCC_FDCAN_CLK_ENABLED=0;
+
+void HAL_FDCAN_MspInit(FDCAN_HandleTypeDef* fdcanHandle)
 {
-	/* Prepare Tx Header */
-	fdcan_tx_header->Identifier = tx_add;
-	fdcan_tx_header->IdType = FDCAN_STANDARD_ID;
-	fdcan_tx_header->TxFrameType = FDCAN_DATA_FRAME;
-	fdcan_tx_header->DataLength = tx_byte;
-	fdcan_tx_header->ErrorStateIndicator = FDCAN_ESI_ACTIVE;
-	fdcan_tx_header->BitRateSwitch = FDCAN_BRS_OFF;
-	fdcan_tx_header->FDFormat = FDCAN_FD_CAN;
-	fdcan_tx_header->TxEventFifoControl = FDCAN_NO_TX_EVENTS;
-	fdcan_tx_header->MessageMarker = 0;
+
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+  if(fdcanHandle->Instance==FDCAN1)
+  {
+  /* USER CODE BEGIN FDCAN1_MspInit 0 */
+
+  /* USER CODE END FDCAN1_MspInit 0 */
+    /* FDCAN1 clock enable */
+    HAL_RCC_FDCAN_CLK_ENABLED++;
+    if(HAL_RCC_FDCAN_CLK_ENABLED==1){
+      __HAL_RCC_FDCAN_CLK_ENABLE();
+    }
+
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    /**FDCAN1 GPIO Configuration
+    PA11     ------> FDCAN1_RX
+    PA12     ------> FDCAN1_TX
+    */
+    GPIO_InitStruct.Pin = CAN1_RX_Pin|CAN1_TX_Pin;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF9_FDCAN1;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /* USER CODE BEGIN FDCAN1_MspInit 1 */
+
+  /* USER CODE END FDCAN1_MspInit 1 */
+  }
+  else if(fdcanHandle->Instance==FDCAN2)
+  {
+  /* USER CODE BEGIN FDCAN2_MspInit 0 */
+
+  /* USER CODE END FDCAN2_MspInit 0 */
+    /* FDCAN2 clock enable */
+    HAL_RCC_FDCAN_CLK_ENABLED++;
+    if(HAL_RCC_FDCAN_CLK_ENABLED==1){
+      __HAL_RCC_FDCAN_CLK_ENABLE();
+    }
+
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    /**FDCAN2 GPIO Configuration
+    PB12     ------> FDCAN2_RX
+    PB13     ------> FDCAN2_TX
+    */
+    GPIO_InitStruct.Pin = CAN2_RX_Pin|CAN2_TX_Pin;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF9_FDCAN2;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+    /* FDCAN2 interrupt Init */
+    HAL_NVIC_SetPriority(FDCAN2_IT0_IRQn, 1, 0);
+    HAL_NVIC_EnableIRQ(FDCAN2_IT0_IRQn);
+  /* USER CODE BEGIN FDCAN2_MspInit 1 */
+
+  /* USER CODE END FDCAN2_MspInit 1 */
+  }
 }
 
-static void FDCAN_Config_RX(FDCAN_HandleTypeDef* hfdcan, uint32_t *add_list, uint16_t add_list_size)
+void HAL_FDCAN_MspDeInit(FDCAN_HandleTypeDef* fdcanHandle)
 {
-    FDCAN_FilterTypeDef sFilterConfig;
 
-	for (uint8_t i=0; i<add_list_size; i++)
-	{
-	    sFilterConfig.IdType = FDCAN_STANDARD_ID;
-	    sFilterConfig.FilterIndex = i;
-	    sFilterConfig.FilterType = FDCAN_FILTER_MASK;
-	    sFilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
-	    sFilterConfig.FilterID1 = add_list[i];
-	    sFilterConfig.FilterID2 = 0x7FF;
-	    if (HAL_FDCAN_ConfigFilter(hfdcan, &sFilterConfig) != HAL_OK)
-		{
-	        Error_Handler();
-	    }
-	}
+  if(fdcanHandle->Instance==FDCAN1)
+  {
+  /* USER CODE BEGIN FDCAN1_MspDeInit 0 */
 
-    if (HAL_FDCAN_ConfigGlobalFilter(hfdcan, FDCAN_REJECT, FDCAN_REJECT, FDCAN_FILTER_REMOTE, FDCAN_FILTER_REMOTE) != HAL_OK)
-	{
-        Error_Handler();
+  /* USER CODE END FDCAN1_MspDeInit 0 */
+    /* Peripheral clock disable */
+    HAL_RCC_FDCAN_CLK_ENABLED--;
+    if(HAL_RCC_FDCAN_CLK_ENABLED==0){
+      __HAL_RCC_FDCAN_CLK_DISABLE();
     }
 
-    if (HAL_FDCAN_ActivateNotification(hfdcan, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0) != HAL_OK)
-	{
-        Error_Handler();
+    /**FDCAN1 GPIO Configuration
+    PA11     ------> FDCAN1_RX
+    PA12     ------> FDCAN1_TX
+    */
+    HAL_GPIO_DeInit(GPIOA, CAN1_RX_Pin|CAN1_TX_Pin);
+
+  /* USER CODE BEGIN FDCAN1_MspDeInit 1 */
+
+  /* USER CODE END FDCAN1_MspDeInit 1 */
+  }
+  else if(fdcanHandle->Instance==FDCAN2)
+  {
+  /* USER CODE BEGIN FDCAN2_MspDeInit 0 */
+
+  /* USER CODE END FDCAN2_MspDeInit 0 */
+    /* Peripheral clock disable */
+    HAL_RCC_FDCAN_CLK_ENABLED--;
+    if(HAL_RCC_FDCAN_CLK_ENABLED==0){
+      __HAL_RCC_FDCAN_CLK_DISABLE();
     }
+
+    /**FDCAN2 GPIO Configuration
+    PB12     ------> FDCAN2_RX
+    PB13     ------> FDCAN2_TX
+    */
+    HAL_GPIO_DeInit(GPIOB, CAN2_RX_Pin|CAN2_TX_Pin);
+
+    /* FDCAN2 interrupt Deinit */
+    HAL_NVIC_DisableIRQ(FDCAN2_IT0_IRQn);
+  /* USER CODE BEGIN FDCAN2_MspDeInit 1 */
+
+  /* USER CODE END FDCAN2_MspDeInit 1 */
+  }
 }
 
-static void FDCAN_Config_RX_range(FDCAN_HandleTypeDef* hfdcan, uint32_t add_range1, uint32_t add_range2)
+/* USER CODE BEGIN 1 */
+#include "common_defs.h"
+#include <string.h>
+
+/* ── 링버퍼 (ISR → main 루프 전달) ── */
+static BSP_CAN_Frame_t s_rx_buf[BSP_CAN_RX_BUF_SIZE];
+static volatile uint8_t s_rx_head = 0U; /* ISR writes */
+static volatile uint8_t s_rx_tail = 0U; /* main reads  */
+
+/* CAN FD DLC 코드 → 실제 바이트 수 */
+static const uint8_t s_dlc_to_bytes[16] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64
+};
+
+void BSP_CAN_Init(void)
 {
-    FDCAN_FilterTypeDef sFilterConfig;
+    /* 트랜시버 활성화: RESET LOW → STB LOW 순서 */
+    GPIO_WRITE_0(CAN1_RESET_GPIO_Port, CAN1_RESET_Pin);
+    GPIO_WRITE_0(CAN2_RESET_GPIO_Port, CAN2_RESET_Pin);
+    GPIO_WRITE_0(CAN1_STB_GPIO_Port, CAN1_STB_Pin);
+    GPIO_WRITE_0(CAN2_STB_GPIO_Port, CAN2_STB_Pin);
+    HAL_Delay(200U);
 
-    sFilterConfig.IdType = FDCAN_STANDARD_ID;
-    sFilterConfig.FilterIndex = 0;
-    sFilterConfig.FilterType = FDCAN_FILTER_RANGE;
-    sFilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
-    sFilterConfig.FilterID1 = add_range1;
-    sFilterConfig.FilterID2 = add_range2;
-    if (HAL_FDCAN_ConfigFilter(hfdcan, &sFilterConfig) != HAL_OK)
-	{
-        Error_Handler();
-    }
+    /* 수신 필터: 모든 프레임 허용 (검증 단계) */
+    FDCAN_FilterTypeDef filter = {0};
+    filter.IdType       = FDCAN_STANDARD_ID;
+    filter.FilterIndex  = 0;
+    filter.FilterType   = FDCAN_FILTER_RANGE;
+    filter.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
+    filter.FilterID1    = 0x000U;
+    filter.FilterID2    = 0x7FFU;
+    HAL_FDCAN_ConfigFilter(&hfdcan1, &filter);
+    HAL_FDCAN_ConfigFilter(&hfdcan2, &filter);
+    HAL_FDCAN_ConfigGlobalFilter(&hfdcan1,
+        FDCAN_ACCEPT_IN_RX_FIFO0, FDCAN_ACCEPT_IN_RX_FIFO0,
+        FDCAN_FILTER_REMOTE, FDCAN_FILTER_REMOTE);
+    HAL_FDCAN_ConfigGlobalFilter(&hfdcan2,
+        FDCAN_ACCEPT_IN_RX_FIFO0, FDCAN_ACCEPT_IN_RX_FIFO0,
+        FDCAN_FILTER_REMOTE, FDCAN_FILTER_REMOTE);
 
-    if (HAL_FDCAN_ConfigGlobalFilter(hfdcan, FDCAN_REJECT, FDCAN_REJECT, FDCAN_FILTER_REMOTE, FDCAN_FILTER_REMOTE) != HAL_OK)
-	{
-        Error_Handler();
-    }
+    HAL_FDCAN_Start(&hfdcan1);
+    HAL_FDCAN_Start(&hfdcan2);
+    HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
+    HAL_FDCAN_ActivateNotification(&hfdcan2, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
 
-    if (HAL_FDCAN_ActivateNotification(hfdcan, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0) != HAL_OK)
-	{
-        Error_Handler();
-    }
+    HAL_NVIC_SetPriority(FDCAN1_IT0_IRQn, NVIC_PRIO_FDCAN, 0);
+    HAL_NVIC_EnableIRQ(FDCAN1_IT0_IRQn);
+    HAL_NVIC_SetPriority(FDCAN2_IT0_IRQn, NVIC_PRIO_FDCAN, 0);
+    HAL_NVIC_EnableIRQ(FDCAN2_IT0_IRQn);
 }
 
-static void FDCAN_Config_TX_TDC(FDCAN_HandleTypeDef *hfdcan)
+/* ISR에서 호출 — blocking 금지 */
+void BSP_CAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan)
 {
-/* Configure and enable Tx Delay Compensation, required for BRS mode.
-TdcOffset default recommended value: DataTimeSeg1 * DataPrescaler
-TdcFilter default recommended value: 0 */
-	uint32_t tdcOffset = hfdcan->Init.DataPrescaler * hfdcan->Init.DataTimeSeg1;
-	if (HAL_FDCAN_ConfigTxDelayCompensation(hfdcan, tdcOffset, 0) != HAL_OK)
-	{
-		Error_Handler();
-	}
-	if (HAL_FDCAN_EnableTxDelayCompensation(hfdcan) != HAL_OK)
-	{
-		Error_Handler();
-	}
+    FDCAN_RxHeaderTypeDef rx_hdr;
+    uint8_t rx_data[BSP_CAN_DATA_MAX];
+
+    if (HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, &rx_hdr, rx_data) != HAL_OK) {
+        return;
+    }
+
+    uint8_t next = (uint8_t)((s_rx_head + 1U) & (BSP_CAN_RX_BUF_SIZE - 1U));
+    if (next == s_rx_tail) {
+        return; /* 버퍼 full — drop */
+    }
+
+    BSP_CAN_Frame_t *slot = &s_rx_buf[s_rx_head];
+    slot->id        = rx_hdr.Identifier;
+    slot->raw_dlc   = rx_hdr.DataLength;   /* 진단용: raw 값 그대로 저장 */
+    slot->nbytes    = s_dlc_to_bytes[rx_hdr.DataLength & 0x0FU];
+    memcpy(slot->data, rx_data, slot->nbytes);
+    s_rx_head = next;
 }
 
-// STM32H5 FDCAN Timing Calc. Func.
-//	float fdcanclk_mhz = 120.0f; // FDCAN(MHz)
-//	float nominal_bitrate_kbps = 1000.0f; //(kbps)
-//	float data_bitrate_kbps = 1000.0f; //(kbps)
-//  if (CalculateFDCANTiming(fdcanclk_mhz, nominal_bitrate_kbps, data_bitrate_kbps, &hfdcan1.Init) != 0) {
-//      Error_Handler();
-//  }
-int32_t CalculateFDCANTiming(float fdcanclk_mhz, float nominal_bitrate_kbps, float data_bitrate_kbps, FDCAN_InitTypeDef *init)
+/* main 루프에서 호출 — 1=frame 있음, 0=비어있음 */
+uint8_t BSP_CAN_Poll(BSP_CAN_Frame_t *out)
 {
-    if (fdcanclk_mhz <= 0.0f || nominal_bitrate_kbps <= 0.0f || data_bitrate_kbps <= 0.0f || init == NULL) {
-        return -1;
+    if (s_rx_tail == s_rx_head) {
+        return 0U;
     }
-
-    float fdcanclk_hz = fdcanclk_mhz * 1e6;
-
-    float nominal_bit_time = 1.0f / (nominal_bitrate_kbps * 1e3);
-    uint32_t nominal_tq = 16; // �������� TQ �� (16~32 ���̿��� ����)
-    float nominal_tq_time = nominal_bit_time / nominal_tq;
-    uint32_t nominal_prescaler = (uint32_t)(fdcanclk_hz * nominal_tq_time + 0.5f); // �ݿø�
-    if (nominal_prescaler < 1 || nominal_prescaler > 512) {
-        return -1;
-    }
-
-    float actual_nominal_tq_time = (float)nominal_prescaler / fdcanclk_hz;
-    uint32_t total_nominal_tq = (uint32_t)(nominal_bit_time / actual_nominal_tq_time + 0.5f); // �ݿø�
-    if (total_nominal_tq < 8 || total_nominal_tq > 128) {
-        return -1;
-    }
-
-    init->NominalPrescaler = nominal_prescaler;
-    init->NominalTimeSeg1 = (uint32_t)(total_nominal_tq * 0.875) - 1; // ���� ����Ʈ 87.5%
-    init->NominalTimeSeg2 = total_nominal_tq - init->NominalTimeSeg1 - 1;
-    init->NominalSyncJumpWidth = init->NominalTimeSeg2; // SJW = TSeg2
-    if (init->NominalSyncJumpWidth < 1) {
-        init->NominalSyncJumpWidth = 1;
-    }
-
-    if (data_bitrate_kbps > 8000) {
-        data_bitrate_kbps = 8000;
-    }
-    float data_bit_time = 1.0f / (data_bitrate_kbps * 1e3);
-    uint32_t data_tq = 16; // �������� TQ ��
-    float data_tq_time = data_bit_time / data_tq;
-    uint32_t data_prescaler = (uint32_t)(fdcanclk_hz * data_tq_time + 0.5f); // �ݿø�
-    if (data_prescaler < 1 || data_prescaler > 32) {
-        return -1;
-    }
-
-    float actual_data_tq_time = (float)data_prescaler / fdcanclk_hz;
-    uint32_t total_data_tq = (uint32_t)(data_bit_time / actual_data_tq_time + 0.5f); // �ݿø�
-    if (total_data_tq < 8 || total_data_tq > 32) {
-        return -1;
-    }
-
-    init->DataPrescaler = data_prescaler;
-    init->DataTimeSeg1 = (uint32_t)(total_data_tq * 0.875) - 1; // ���� ����Ʈ 87.5%
-    init->DataTimeSeg2 = total_data_tq - init->DataTimeSeg1 - 1;
-    init->DataSyncJumpWidth = init->DataTimeSeg2; // SJW = TSeg2
-    if (init->DataSyncJumpWidth < 1) {
-        init->DataSyncJumpWidth = 1;
-    }
-
-    return 0;
+    *out = s_rx_buf[s_rx_tail];
+    s_rx_tail = (uint8_t)((s_rx_tail + 1U) & (BSP_CAN_RX_BUF_SIZE - 1U));
+    return 1U;
 }
-
+/* USER CODE END 1 */
