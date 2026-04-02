@@ -1,0 +1,21 @@
+# ── Claude Code ──────────────────────────────────────────
+.claude/
+CLAUDE.md
+docs/
+
+# ── Build output ─────────────────────────────────────────
+Debug/
+Release/
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# ── STM32CubeIDE / Eclipse ───────────────────────────────
+.settings/
+*.launch
+
+# ── OS ───────────────────────────────────────────────────
+Thumbs.db
+.DS_Store
