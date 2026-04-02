@@ -143,9 +143,14 @@ int main(void)
 
   BSP_CAN_Init();
 
-  if (BSP_I2C_IsReady(EMC2303_ADDR_IC1) != HAL_OK) { printf("WARN: EMC2303 IC1(0x2E) not found\r\n"); }
-  if (BSP_I2C_IsReady(EMC2303_ADDR_IC2) != HAL_OK) { printf("WARN: EMC2303 IC2(0x2C) not found\r\n"); }
-  Fans6_Init(EMC_PROFILE_POWER_GATING, 500U);
+  {
+      uint8_t fan_ic1_ok = (BSP_I2C_IsReady(EMC2303_ADDR_IC1) == HAL_OK);
+      uint8_t fan_ic2_ok = (BSP_I2C_IsReady(EMC2303_ADDR_IC2) == HAL_OK);
+      if (!fan_ic1_ok) { printf("WARN: EMC2303 IC1(0x2E) not found — fan ch0~2 disabled\r\n"); }
+      if (!fan_ic2_ok) { printf("WARN: EMC2303 IC2(0x2C) not found — fan ch3~5 disabled\r\n"); }
+      if (fan_ic1_ok || fan_ic2_ok) { Fans6_Init(EMC_PROFILE_POWER_GATING, 500U); }
+      else { printf("WARN: EMC2303 both ICs absent — fan init skipped\r\n"); }
+  }
   BSP_PWM_Init();
 
   /* ── 모듈 초기화 ── */

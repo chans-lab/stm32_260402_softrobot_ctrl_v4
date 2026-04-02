@@ -38,6 +38,8 @@
 #define FEATURE_ROBOT_CTRL    0U
 #define FEATURE_INTENT_RECOG  0U
 #define FEATURE_ESP_COMM      1U
+/* 1U: 핸드셰이크 무시하고 항상 전송 (배선 디버깅용, 실사용 시 0U로 변경) */
+#define ESP_COMM_BYPASS_HANDSHAKE  1U
 
 /* ── CAN ID ── */
 /* CAN1: 웨어러블 힘/바이오 통합 MCU (64바이트 FD 프레임, 단일 ID) */

@@ -54,7 +54,9 @@ void ESP_Comm_Init(void)
 void ESP_Comm_Tick(void)
 {
     /* 전송 조건: wifi_conn=0(연결됨) AND spi_rx_ready=1(수신 준비) */
+#if (ESP_COMM_BYPASS_HANDSHAKE == 0U)
     if (s_wifi_conn != 0U || s_spi_rx_ready == 0U) { return; }
+#endif
 
     /* 데이터 채움 */
     Comm_BuildFullFrame(&s_tx_frame.data);

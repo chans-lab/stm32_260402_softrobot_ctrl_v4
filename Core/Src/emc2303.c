@@ -20,8 +20,9 @@
 #include "emc2303.h"
 #include "i2c.h"
 
-/* debug.h 미구현 상태 임시 처리 */
-#define REPORT_ERROR()  Error_Handler()
+/* I2C 실패 시 비치명적 처리 — 팬 없는 환경에서도 시스템 계속 동작 */
+#include <stdio.h>
+#define REPORT_ERROR()  printf("WARN: EMC2303 I2C err (%s:%d)\r\n", __func__, __LINE__)
 
 /* ===== Per‑channel base address and offsets ===== */
 #define OFF_FAN_SETTING            0x00  // FxSP — direct PWM 0..255
